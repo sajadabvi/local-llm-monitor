@@ -8,6 +8,10 @@
   <string>Local LLM Monitor</string>
   <key>CFBundleExecutable</key>
   <string>LocalLLMMonitor</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon.icns</string>
+  <key>CFBundleIconName</key>
+  <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
   <string>com.local-llm-monitor.app</string>
   <key>CFBundleInfoDictionaryVersion</key>
@@ -19,7 +23,7 @@
   <key>CFBundleShortVersionString</key>
   <string>@VERSION@</string>
   <key>CFBundleVersion</key>
-  <string>1</string>
+  <string>4</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.developer-tools</string>
   <key>LSMinimumSystemVersion</key>

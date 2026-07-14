@@ -131,6 +131,11 @@ static NSDictionary *SystemMemorySnapshot(void) {
 @implementation MonitorController
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
+    NSURL *iconURL = [[NSBundle mainBundle] URLForResource:@"app-icon" withExtension:@"png"];
+    if (!iconURL) iconURL = [[NSBundle mainBundle] URLForResource:@"AppIcon" withExtension:@"icns"];
+    NSImage *applicationIcon = iconURL ? [[NSImage alloc] initWithContentsOfURL:iconURL] : nil;
+    if (applicationIcon) [NSApp setApplicationIconImage:applicationIcon];
+
     self.telemetryQueue = dispatch_queue_create("com.local-llm-monitor.telemetry", DISPATCH_QUEUE_SERIAL);
     self.previousProcessCPU = [NSMutableDictionary dictionary];
     self.syntheticEvents = [NSMutableArray array];

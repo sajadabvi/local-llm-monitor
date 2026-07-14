@@ -74,19 +74,14 @@ button { -webkit-app-region: no-drag; }
 }
 
 .brand { display: flex; align-items: center; gap: 11px; }
-.brand-mark { position: relative; width: 34px; height: 34px; }
-.brand-mark span {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.22);
-  background: rgba(255,255,255,.06);
-  box-shadow: inset 0 0 12px rgba(255,255,255,.04);
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 0 18px rgba(104,225,245,.12);
 }
-.brand-mark span:nth-child(1) { left: 1px; top: 9px; background: var(--cyan-soft); border-color: rgba(104,225,245,.35); }
-.brand-mark span:nth-child(2) { right: 1px; top: 2px; background: var(--violet-soft); border-color: rgba(173,140,255,.35); }
-.brand-mark span:nth-child(3) { right: 2px; bottom: 1px; background: var(--green-soft); border-color: rgba(89,216,153,.32); }
 .brand-name { font-weight: 650; letter-spacing: -0.015em; }
 .brand-subtitle { margin-top: 2px; color: var(--faint); font-size: 11px; letter-spacing: .035em; }
 
