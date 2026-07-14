@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Local LLM Monitor</title>
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="Local LLM Monitor">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-name">Local LLM Monitor</div>
+          <div class="brand-subtitle">Ollama observability</div>
+        </div>
+      </div>
+
+      <div class="topbar-status" aria-live="polite">
+        <div class="status-pill" id="ollama-pill">
+          <span class="status-dot"></span>
+          <span id="ollama-label">Checking Ollama</span>
+        </div>
+        <div class="status-pill" id="bridge-pill">
+          <span class="status-dot"></span>
+          <span id="bridge-label">Starting bridge</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="switch-wrap" title="Keep this dashboard above other windows">
+          <input id="always-on-top" type="checkbox">
+          <span class="switch"></span>
+          <span>Float</span>
+        </label>
+        <button class="icon-button" id="refresh-button" type="button" aria-label="Refresh telemetry" title="Refresh telemetry">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 1 0 2 5.3M20 4v7h-7"/></svg>
+        </button>
+        <button class="button secondary" id="pause-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          <span>Pause</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="overview" aria-labelledby="overview-heading">
+        <div>
+          <div class="eyebrow"><span class="live-pulse"></span> LIVE ON THIS MAC</div>
+          <h1 id="overview-heading">Model activity</h1>
+          <p id="overview-copy">Watching installed Ollama models, unified memory, and local agent events.</p>
+        </div>
+        <div class="overview-metrics" aria-label="Current totals">
+          <div class="metric">
+            <span class="metric-value" id="loaded-model-count">—</span>
+            <span class="metric-label">models loaded</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value" id="ollama-rss">—</span>
+            <span class="metric-label">Ollama RSS</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value" id="ram-percent">—</span>
+            <span class="metric-label">system memory</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="model-section" aria-labelledby="models-heading">
+        <div class="section-heading-row">
+          <div>
+            <div class="eyebrow">INFERENCE ENGINES</div>
+            <h2 id="models-heading">Models</h2>
+          </div>
+          <div class="legend-inline" aria-label="Telemetry confidence">
+            <span><i class="legend-dot measured"></i>Measured</span>
+            <span><i class="legend-dot inferred"></i>Inferred</span>
+            <span><i class="legend-dot unavailable"></i>Unavailable</span>
+          </div>
+        </div>
+        <div class="model-grid" id="model-grid" aria-live="polite">
+          <article class="model-card skeleton-card">
+            <div class="skeleton wide"></div><div class="skeleton"></div><div class="skeleton tall"></div>
+          </article>
+          <article class="model-card skeleton-card">
+            <div class="skeleton wide"></div><div class="skeleton"></div><div class="skeleton tall"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel timeline-panel" aria-labelledby="timeline-heading">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">ACTIVITY TIMELINE</div>
+            <h2 id="timeline-heading">What is running now</h2>
+          </div>
+          <div class="timeline-controls">
+            <span class="range-label">Last 30 minutes</span>
+            <div class="timeline-legend">
+              <span><i class="timeline-swatch inference"></i>Inference</span>
+              <span><i class="timeline-swatch agent"></i>Agent</span>
+              <span><i class="timeline-swatch schedule"></i>Scheduled</span>
+              <span><i class="timeline-swatch error"></i>Failed</span>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-wrap" id="timeline-wrap">
+          <canvas id="activity-timeline" role="img" aria-label="A thirty-minute timeline of model, agent, and scheduled-task activity"></canvas>
+          <div class="chart-tooltip" id="timeline-tooltip" role="status"></div>
+          <div class="empty-chart" id="timeline-empty">
+            <span class="empty-orbit" aria-hidden="true"></span>
+            <strong>No instrumented requests yet</strong>
+            <span>Direct Ollama activity is still inferred from CPU. Use the local bridge for exact spans.</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="panel resources-panel" aria-labelledby="resources-heading">
+          <div class="panel-heading compact">
+            <div>
+              <div class="eyebrow">SYSTEM</div>
+              <h2 id="resources-heading">Unified memory</h2>
+            </div>
+            <span class="pressure-badge" id="pressure-badge">Checking</span>
+          </div>
+
+          <div class="memory-reading">
+            <div>
+              <span class="memory-main" id="memory-main">—</span>
+              <span class="memory-total" id="memory-total">of — used</span>
+            </div>
+            <div class="memory-breakdown">
+              <span><i class="legend-dot system-memory"></i>System RAM</span>
+              <span><i class="legend-dot ollama-memory"></i>Ollama RSS</span>
+            </div>
+          </div>
+          <div class="memory-track" aria-hidden="true"><div id="memory-fill"></div></div>
+          <div class="chart-wrap resource-chart-wrap">
+            <canvas id="resource-chart" role="img" aria-label="Recent system memory and Ollama process memory"></canvas>
+          </div>
+          <div class="resource-footer">
+            <div><span>Compressed</span><strong id="compressed-memory">—</strong></div>
+            <div><span>Swap used</span><strong id="swap-memory">—</strong></div>
+            <div><span>Ollama CPU</span><strong id="ollama-cpu">—</strong></div>
+          </div>
+          <p class="truth-note">Apple silicon uses unified memory. Model allocation and process RSS are shown separately and are not added together.</p>
+        </section>
+
+        <section class="panel work-panel" aria-labelledby="work-heading">
+          <div class="panel-heading compact">
+            <div>
+              <div class="eyebrow">ORCHESTRATION</div>
+              <h2 id="work-heading">Tasks &amp; agents</h2>
+            </div>
+            <span class="count-badge" id="active-run-count">0 active</span>
+          </div>
+
+          <div class="schedule-strip" id="schedule-strip">
+            <div class="schedule-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+            </div>
+            <div>
+              <span class="schedule-label">Scheduled tasks</span>
+              <strong id="schedule-summary">No schedule events received</strong>
+            </div>
+          </div>
+
+          <div class="run-tree" id="run-tree">
+            <div class="empty-state compact-empty">
+              <strong>No active agent tree</strong>
+              <span>Agents can emit task, sub-agent, tool, and schedule events with <code>monitorctl</code>.</span>
+            </div>
+          </div>
+
+          <button class="button bridge-button" id="copy-bridge-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            <span>Copy instrumented Ollama host</span>
+          </button>
+          <div class="copy-confirmation" id="copy-confirmation" role="status">Copied OLLAMA_HOST to clipboard</div>
+        </section>
+      </div>
+
+      <section class="panel events-panel" aria-labelledby="events-heading">
+        <div class="panel-heading compact">
+          <div>
+            <div class="eyebrow">EVENT STREAM</div>
+            <h2 id="events-heading">Recent activity</h2>
+          </div>
+          <button class="text-button" id="reveal-events-button" type="button">Open event folder</button>
+        </div>
+        <div class="event-list" id="event-list" aria-live="polite">
+          <div class="empty-state">
+            <strong>Waiting for telemetry</strong>
+            <span>Connection, model-load, inference, task, and agent events will appear here.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="integration-bar" id="integration-bar">
+        <div class="integration-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+        <div class="integration-copy">
+          <strong>Exact context, tokens, tasks, and sub-agents need instrumentation.</strong>
+          <span>The bundled bridge records metadata only—never prompts or generated text.</span>
+        </div>
+        <code id="bridge-command">OLLAMA_HOST=http://127.0.0.1:11435</code>
+        <button class="button secondary" id="restart-bridge-button" type="button">Restart bridge</button>
+      </section>
+
+      <div class="offline-callout" id="offline-callout" hidden>
+        <div>
+          <strong>Ollama is not running</strong>
+          <span>Your installed models remain visible. Start Ollama to see live model activity.</span>
+        </div>
+        <button class="button primary" id="start-ollama-button" type="button">Start Ollama</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js?v=1.0.0"></script>
+  <script src="demo-state.js?v=1.0.0"></script>
+</body>
+</html>
